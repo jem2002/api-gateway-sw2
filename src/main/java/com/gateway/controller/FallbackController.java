@@ -20,8 +20,7 @@ public class FallbackController {
     public ResponseEntity<Map<String, String>> gestionarNodoCaido(ServerWebExchange exchange) {
 
         Map<String, String> respuesta = new HashMap<>();
-        respuesta.put("status", "ERROR");
-        respuesta.put("message", "Servicio interrumpido. El Nodo está fuera de línea.");
+        respuesta.put("error", "Servicio interrumpido. El Nodo está fuera de línea.");
 
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(respuesta);
     }

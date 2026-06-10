@@ -1,11 +1,19 @@
 server:
-  port: 8080
+  port: 9050
+
+# 🌐 Sección centralizada para cambiar los puertos fácilmente
+config-nodos:
+  nodo1: "http://localhost:8080"
+  nodo2: "http://localhost:8082"
+  nodo3: "http://localhost:8083"
+  nodo4: "http://localhost:8084"
 
 spring:
   application:
     name: api-gateway
   cloud:
     gateway:
+      # 🔐 Configuración Global de CORS
       globalcors:
         corsConfigurations:
           '[/**]':
@@ -17,32 +25,58 @@ spring:
               - DELETE
               - OPTIONS
             allowedHeaders: "*"
+
+      # 🛤️ Enrutamiento de los 4 Servidores con Red de Protección
       routes:
+        # NODO 1
         - id: server_1
             uri: http://172.16.201.182:8081
           predicates:
             - Path=/server/1/**
           filters:
             - StripPrefix=2
+            - name: CircuitBreaker
+              args:
+                name: fallbackServer1
+                fallbackUri: forward:/fallback/nodo-caido
+
+        # NODO 2
         - id: server_2
             uri: http://172.16.201.181:8082
           predicates:
             - Path=/server/2/**
           filters:
             - StripPrefix=2
+            - name: CircuitBreaker
+              args:
+                name: fallbackServer2
+                fallbackUri: forward:/fallback/nodo-caido
+
+        # NODO 3
         - id: server_3
             uri: http://172.16.201.180:8083
           predicates:
             - Path=/server/3/**
           filters:
             - StripPrefix=2
+            - name: CircuitBreaker
+              args:
+                name: fallbackServer3
+                fallbackUri: forward:/fallback/nodo-caido
+
+        # NODO 4
         - id: server_4
             uri: http://172.16.201.179:8084
           predicates:
             - Path=/server/4/**
           filters:
             - StripPrefix=2
+            - name: CircuitBreaker
+              args:
+                name: fallbackServer4
+                fallbackUri: forward:/fallback/nodo-caido
 
+# 📊 Monitoreo del propio API Gateway
 management:
   endpoints:
     web:

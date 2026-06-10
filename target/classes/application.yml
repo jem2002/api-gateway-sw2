@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      routes:
+        - id: server_1
+          uri: http://localhost:8081
+          predicates:
+            - Path=/server/1/**
+          filters:
+            - StripPrefix=2
+        - id: server_2
+          uri: http://localhost:8082
+          predicates:
+            - Path=/server/2/**
+          filters:
+            - StripPrefix=2
+        - id: server_3
+          uri: http://localhost:8083
+          predicates:
+            - Path=/server/3/**
+          filters:
+            - StripPrefix=2
+        - id: server_4
+          uri: http://localhost:8084
+          predicates:
+            - Path=/server/4/**
+          filters:
+            - StripPrefix=2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
